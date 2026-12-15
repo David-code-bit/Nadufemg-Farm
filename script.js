@@ -106,6 +106,7 @@ function waitForFirebase(timeoutMilliseconds = 15000) {
 }
 
 
+
 /* =========================================================
    PRODUCT OPTIONS
    ========================================================= */
@@ -122,7 +123,7 @@ const locationInput = document.getElementById("location");
 const submitOrderButton = document.getElementById("submitOrderButton");
 
 const productChoices = {
-  "Chicken": {
+  "Broiler chickens": {
     ages: [
       "Day-old",
       "1 week",
@@ -133,7 +134,7 @@ const productChoices = {
     units: ["Birds"]
   },
 
-  "Turkey": {
+  "Turkeys": {
     ages: [
       "Day-old",
       "1 week",
@@ -149,7 +150,7 @@ const productChoices = {
     units: ["Birds"]
   },
 
-  "Poults": {
+  "Turkey poults": {
     ages: [
       "Day-old",
       "1 week",
@@ -176,8 +177,19 @@ const productChoices = {
       "Specify size in notes"
     ],
     units: ["Fish", "Kilograms"]
+  },
+
+  "Layers": {
+    ages: [
+      "Day-old",
+      "Growers",
+      "Point-of-lay",
+      "Adult layers"
+    ],
+    units: ["Birds"]
   }
 };
+
 
 
 /* =========================================================
