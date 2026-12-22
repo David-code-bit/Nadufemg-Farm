@@ -761,6 +761,7 @@ function updateInventoryUnits() {
 }
 
 
+
 /* =========================
    LOAD INVENTORY
 ========================= */
@@ -779,7 +780,7 @@ async function loadInventory() {
       await window.firebaseGetDocs(
         window.firebaseCollection(
           window.adminDB,
-          "products"
+          "Products"
         )
       );
 
@@ -794,7 +795,6 @@ async function loadInventory() {
       inventoryCache[productDoc.id] = product;
 
       const card = document.createElement("div");
-
       card.className = "order-card";
 
       const heading = document.createElement("h3");
@@ -830,18 +830,18 @@ async function loadInventory() {
 
     message.textContent = "Inventory loaded successfully.";
 
-  }
+  } catch (error) {
 
-  catch (error) {
-
-    console.error(error);
+    console.error("Inventory loading error:", error);
 
     message.textContent =
-      "Unable to load inventory. Check your Firestore rules.";
+      "Loading failed: " + error.code + " — " + error.message;
 
   }
 
 }
+
+
 
 
 /* =========================
@@ -850,8 +850,20 @@ async function loadInventory() {
 
 async function saveInventory() {
 
-  const productId =
+  const selectedProduct =
     document.getElementById("inventoryProduct").value;
+
+  const productIds = {
+    "broiler-chickens": "Broiler-Chicken",
+    "turkeys": "Turkey",
+    "day-old-chicks": "Day-old Chicks",
+    "turkey-poults": "Turkey-poults",
+    "eggs": "Eggs",
+    "catfish": "Catfish",
+    "layers": "Layers"
+  };
+
+  const productId = productIds[selectedProduct];
 
   const unit =
     document.getElementById("inventoryUnit").value;
@@ -866,6 +878,11 @@ async function saveInventory() {
     document.getElementById("saveInventoryBtn");
 
   const quantity = Number(quantityInput.value);
+
+  if (!productId) {
+    status.textContent = "Please select a valid product.";
+    return;
+  }
 
   if (
     quantityInput.value.trim() === "" ||
@@ -889,7 +906,7 @@ async function saveInventory() {
     const productRef =
       window.firebaseDoc(
         window.adminDB,
-        "products",
+        "Products",
         productId
       );
 
@@ -907,16 +924,14 @@ async function saveInventory() {
 
     await loadInventory();
 
-  }
+  } catch (error) {
 
-  catch (error) {
-  console.error("Inventory save error:", error);
+    console.error("Inventory save error:", error);
 
-  status.textContent =
-    "Save failed: " + error.code + " — " + error.message;
-}
+    status.textContent =
+      "Save failed: " + error.code + " — " + error.message;
 
-  finally {
+  } finally {
 
     saveButton.disabled = false;
 
