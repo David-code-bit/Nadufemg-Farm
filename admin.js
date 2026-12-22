@@ -910,12 +910,10 @@ async function saveInventory() {
   }
 
   catch (error) {
-
   console.error("Inventory save error:", error);
 
   status.textContent =
     "Save failed: " + error.code + " — " + error.message;
-
 }
 
   finally {
