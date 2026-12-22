@@ -255,6 +255,53 @@
 
     </div>
 
+    <!-- INVENTORY MANAGEMENT -->
+<section id="inventorySection">
+
+  <h2>📦 Farm Inventory Management</h2>
+
+  <p>Update the quantity of products currently available on the farm.</p>
+
+  <div id="inventoryMessage" class="message">
+    Loading inventory...
+  </div>
+
+  <label for="inventoryProduct">Select Product:</label>
+  <select id="inventoryProduct">
+    <option value="broiler-chickens">Broiler chickens</option>
+    <option value="turkeys">Turkeys</option>
+    <option value="day-old-chicks">Day-old chicks</option>
+    <option value="turkey-poults">Turkey poults</option>
+    <option value="eggs">Eggs</option>
+    <option value="catfish">Catfish</option>
+    <option value="layers">Layers</option>
+  </select>
+
+  <label for="inventoryUnit">Select Unit:</label>
+  <select id="inventoryUnit"></select>
+
+  <label for="inventoryQuantity">Available Quantity:</label>
+  <input
+    type="number"
+    id="inventoryQuantity"
+    min="0"
+    step="1"
+    placeholder="Enter quantity"
+  >
+
+  <button type="button" id="saveInventoryBtn">
+    Save Stock Quantity
+  </button>
+
+  <div id="inventoryStatus" class="message"></div>
+
+  <h3>Current Stock</h3>
+
+  <div id="inventoryContainer">
+    <div class="message">Inventory will appear here.</div>
+  </div>
+
+</section>
 
     <!-- ORDERS -->
     <section>
