@@ -59,6 +59,10 @@ function setupAdmin() {
 
         loadPendingReviews();
 
+        setupInventoryControls();
+
+        loadInventory();
+
       } else {
 
         showLogin();
