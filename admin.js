@@ -911,12 +911,12 @@ async function saveInventory() {
 
   catch (error) {
 
-    console.error(error);
+  console.error("Inventory save error:", error);
 
-    status.textContent =
-      "Unable to save stock. Check your Firestore rules.";
+  status.textContent =
+    "Save failed: " + error.code + " — " + error.message;
 
-  }
+}
 
   finally {
 
