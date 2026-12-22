@@ -788,17 +788,17 @@ async function loadInventory() {
 
     container.innerHTML = "";
 
-    snapshot.forEach(function (productDoc) {
+    snapshot.forEach(function (ProductDoc) {
 
-      const product = productDoc.data();
+      const product = ProductDoc.data();
 
-      inventoryCache[productDoc.id] = product;
+      inventoryCache[ProductDoc.id] = Product;
 
       const card = document.createElement("div");
       card.className = "order-card";
 
       const heading = document.createElement("h3");
-      heading.textContent = product.name || productDoc.id;
+      heading.textContent = product.name || ProductDoc.id;
 
       card.appendChild(heading);
 
@@ -853,7 +853,7 @@ async function saveInventory() {
   const selectedProduct =
     document.getElementById("inventoryProduct").value;
 
-  const productIds = {
+  const ProductIds = {
     "broiler-chickens": "Broiler-Chicken",
     "turkeys": "Turkey",
     "day-old-chicks": "Day-old Chicks",
@@ -863,7 +863,7 @@ async function saveInventory() {
     "layers": "Layers"
   };
 
-  const productId = productIds[selectedProduct];
+  const ProductId = ProductIds[selectedProduct];
 
   const unit =
     document.getElementById("inventoryUnit").value;
@@ -879,7 +879,7 @@ async function saveInventory() {
 
   const quantity = Number(quantityInput.value);
 
-  if (!productId) {
+  if (!ProductId) {
     status.textContent = "Please select a valid product.";
     return;
   }
@@ -907,7 +907,7 @@ async function saveInventory() {
       window.firebaseDoc(
         window.adminDB,
         "Products",
-        productId
+        ProductId
       );
 
     await window.firebaseUpdateDoc(
