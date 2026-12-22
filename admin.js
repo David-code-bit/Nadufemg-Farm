@@ -686,3 +686,238 @@ async function rejectReview(
   }
 
 }
+
+/* =========================
+   NADUFEMG FARM INVENTORY
+========================= */
+
+let inventoryCache = {};
+
+
+/* =========================
+   SETUP INVENTORY CONTROLS
+========================= */
+
+function setupInventoryControls() {
+
+  const productSelect =
+    document.getElementById("inventoryProduct");
+
+  const unitSelect =
+    document.getElementById("inventoryUnit");
+
+  const saveButton =
+    document.getElementById("saveInventoryBtn");
+
+  productSelect.addEventListener("change", function () {
+    updateInventoryUnits();
+  });
+
+  saveButton.addEventListener("click", saveInventory);
+
+  updateInventoryUnits();
+}
+
+
+/* =========================
+   UPDATE UNIT OPTIONS
+========================= */
+
+function updateInventoryUnits() {
+
+  const productId =
+    document.getElementById("inventoryProduct").value;
+
+  const unitSelect =
+    document.getElementById("inventoryUnit");
+
+  const units = {
+    "broiler-chickens": ["Birds"],
+    "turkeys": ["Birds"],
+    "day-old-chicks": ["Birds"],
+    "turkey-poults": ["Birds"],
+    "eggs": ["Crates", "Pieces"],
+    "catfish": ["Fish", "Kilograms"],
+    "layers": ["Birds"]
+  };
+
+  unitSelect.innerHTML = "";
+
+  units[productId].forEach(function (unit) {
+
+    const option = document.createElement("option");
+
+    option.value = unit;
+    option.textContent = unit;
+
+    unitSelect.appendChild(option);
+
+  });
+
+}
+
+
+/* =========================
+   LOAD INVENTORY
+========================= */
+
+async function loadInventory() {
+
+  const container =
+    document.getElementById("inventoryContainer");
+
+  const message =
+    document.getElementById("inventoryMessage");
+
+  try {
+
+    const snapshot =
+      await window.firebaseGetDocs(
+        window.firebaseCollection(
+          window.adminDB,
+          "products"
+        )
+      );
+
+    inventoryCache = {};
+
+    container.innerHTML = "";
+
+    snapshot.forEach(function (productDoc) {
+
+      const product = productDoc.data();
+
+      inventoryCache[productDoc.id] = product;
+
+      const card = document.createElement("div");
+
+      card.className = "order-card";
+
+      const heading = document.createElement("h3");
+      heading.textContent = product.name || productDoc.id;
+
+      card.appendChild(heading);
+
+      const stock = product.stockByUnit || {};
+
+      Object.keys(stock).forEach(function (unit) {
+
+        const quantity = Number(stock[unit]) || 0;
+
+        const line = document.createElement("p");
+
+        line.textContent =
+          unit + ": " + quantity +
+          (quantity > 0
+            ? " — Available"
+            : " — Not Available at the moment");
+
+        card.appendChild(line);
+
+      });
+
+      container.appendChild(card);
+
+    });
+
+    if (snapshot.empty) {
+      container.textContent = "No products found.";
+    }
+
+    message.textContent = "Inventory loaded successfully.";
+
+  }
+
+  catch (error) {
+
+    console.error(error);
+
+    message.textContent =
+      "Unable to load inventory. Check your Firestore rules.";
+
+  }
+
+}
+
+
+/* =========================
+   SAVE INVENTORY
+========================= */
+
+async function saveInventory() {
+
+  const productId =
+    document.getElementById("inventoryProduct").value;
+
+  const unit =
+    document.getElementById("inventoryUnit").value;
+
+  const quantityInput =
+    document.getElementById("inventoryQuantity");
+
+  const status =
+    document.getElementById("inventoryStatus");
+
+  const saveButton =
+    document.getElementById("saveInventoryBtn");
+
+  const quantity = Number(quantityInput.value);
+
+  if (
+    quantityInput.value.trim() === "" ||
+    !Number.isSafeInteger(quantity) ||
+    quantity < 0
+  ) {
+
+    status.textContent =
+      "Please enter a valid whole number of 0 or more.";
+
+    return;
+
+  }
+
+  saveButton.disabled = true;
+
+  status.textContent = "Saving stock...";
+
+  try {
+
+    const productRef =
+      window.firebaseDoc(
+        window.adminDB,
+        "products",
+        productId
+      );
+
+    await window.firebaseUpdateDoc(
+      productRef,
+      {
+        [`stockByUnit.${unit}`]: quantity
+      }
+    );
+
+    quantityInput.value = "";
+
+    status.textContent =
+      "Stock quantity saved successfully.";
+
+    await loadInventory();
+
+  }
+
+  catch (error) {
+
+    console.error(error);
+
+    status.textContent =
+      "Unable to save stock. Check your Firestore rules.";
+
+  }
+
+  finally {
+
+    saveButton.disabled = false;
+
+  }
+
+}
